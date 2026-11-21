@@ -669,7 +669,13 @@ export default class GameUI {
       imageToLoad.push(
         `assets/images/skin/${this.graphicSkin}/wall_normal.png`,
         `assets/images/skin/${this.graphicSkin}/wall_ao.png`,
-        `assets/images/skin/${this.graphicSkin}/wall_height.png`
+        `assets/images/skin/${this.graphicSkin}/wall_height.png`,
+        `assets/images/skin/${this.graphicSkin}/grass_normal.png`,
+        `assets/images/skin/${this.graphicSkin}/grass.png`,
+        `assets/images/skin/${this.graphicSkin}/grass_ao.png`,
+        `assets/images/skin/${this.graphicSkin}/grass_height.png`,
+        `assets/images/skin/${this.graphicSkin}/grass_normal.png`,
+        `assets/images/skin/${this.graphicSkin}/grass_roughness.png`
       );
     } else {
       imageToLoad.push(

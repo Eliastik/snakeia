@@ -878,21 +878,86 @@ export default class GridUI3D extends GridUI {
     return wallInstancedMesh;
   }
 
+  loadGrassTextures() {
+    if (!this.grassTexture) {
+      const grassImage = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/grass.png`);
+      this.grassTexture = new THREE.CanvasTexture(grassImage);
+      this.grassTexture.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    if (!this.grassTextureNormal) {
+      const grassTextureNormal = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/grass_normal.png`);
+      this.grassTextureNormal = new THREE.CanvasTexture(grassTextureNormal);
+      this.grassTextureNormal.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    if (!this.grassTextureHeight) {
+      const grassTextureHeight = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/grass_height.png`);
+      this.grassTextureHeight = new THREE.CanvasTexture(grassTextureHeight);
+      this.grassTextureHeight.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    if (!this.grassTextureAO) {
+      const grassTextureAO = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/grass_ao.png`);
+      this.grassTextureAO = new THREE.CanvasTexture(grassTextureAO);
+      this.grassTextureAO.colorSpace = THREE.SRGBColorSpace;
+    }
+
+    if (!this.grassTextureRoughness) {
+      const grassTextureRoughness = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/grass_roughness.png`);
+      this.grassTextureRoughness = new THREE.CanvasTexture(grassTextureRoughness);
+      this.grassTextureRoughness.colorSpace = THREE.SRGBColorSpace;
+    }
+  }
+
   constructLightGrayCell(totalCells, halfCells) {
+    this.loadGrassTextures();
+
     const lightGrayCellGeometry = new THREE.BoxGeometry(1, 1, 0.1);
-    const lightGrayCellMaterial = this.getMaterial({ color: 0x95a5a6 });
+
+    const lightGrayCellMaterial = this.getMaterial({
+      color: null,
+      map: this.grassTexture,
+      toneMapped: false,
+      normalMap: this.grassTextureNormal,
+      bumpMap: this.grassTextureHeight,
+      bumpScale: 2.0,
+      aoMap: this.grassTextureAO,
+      aoMapIntensity: 0.75,
+      roughnessMap: this.grassTextureRoughness,
+      roughness: 0.75
+    });
+
     const lightGrayCellInstancedMesh = new THREE.InstancedMesh(lightGrayCellGeometry, lightGrayCellMaterial, totalCells % 2 === 0 ? halfCells : halfCells + 1);
+
     lightGrayCellInstancedMesh.receiveShadow = true;
     lightGrayCellInstancedMesh.castShadow = false;
+
     return lightGrayCellInstancedMesh;
   }
 
   constructDarkGrayCell(halfCells) {
+    this.loadGrassTextures();
+
     const darkGrayCellGeometry = new THREE.BoxGeometry(1, 1, 0.1);
-    const darkGrayCellMaterial = this.getMaterial({ color: 0x2c3e50 });
+
+    const darkGrayCellMaterial = this.getMaterial({
+      color: 0xababab,
+      map: this.grassTexture,
+      toneMapped: false,
+      normalMap: this.grassTextureNormal,
+      bumpMap: this.grassTextureHeight,
+      bumpScale: 2.0,
+      aoMap: this.grassTextureAO,
+      aoMapIntensity: 0.75,
+      roughnessMap: this.grassTextureRoughness,
+      roughness: 0.75
+    });
+
     const darkGrayCellInstancedMesh = new THREE.InstancedMesh(darkGrayCellGeometry, darkGrayCellMaterial, halfCells);
     darkGrayCellInstancedMesh.receiveShadow = true;
     darkGrayCellInstancedMesh.castShadow = false;
+
     return darkGrayCellInstancedMesh;
   }
 
@@ -2723,7 +2788,7 @@ export default class GridUI3D extends GridUI {
   }
 
   disposeTextures() {
-    for(const tex of ["wallTexture", "wallTextureNormal", "wallTextureHeight", "wallTextureAO", "haloTexture"]) {
+    for(const tex of ["wallTexture", "wallTextureNormal", "wallTextureHeight", "wallTextureAO", "haloTexture", "grassTexture", "grassTextureNormal", "grassTextureHeight", "grassTextureAO", "grassTextureRoughness"]) {
       this[tex]?.dispose();
       this[tex] = null;
     }

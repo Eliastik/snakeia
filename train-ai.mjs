@@ -20,9 +20,9 @@ const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
 const EPISODES_TYPES            = ["DEFAULT", "INCREASE_GRID_SIZE", "RESET_TO_INITIAL_GRID_SIZE_AT_END"];
 // OR:
 // const EPISODES_TYPES         = ["DEFAULT", "BORDER_WALLS", "RANDOM_WALLS", "OPPONENTS", "MAZE", "INCREASE_GRID_SIZE", "DECREASE_GRID_SIZE", "RESET_TO_INITIAL_GRID_SIZE_AT_END"];
-const NUM_EPISODES_PER_TYPE     = 500;
+const NUM_EPISODES_PER_TYPE     = 50;
 const MAX_EPISODES              = "auto"; // number OR "auto"
-const MAX_CYCLES                = 5; // Maximum number of cycles to run through all episode types (only used if MAX_EPISODES is "auto" and EPISODES_TYPES contains "RESET_TO_INITIAL_GRID_SIZE_AT_END")
+const MAX_CYCLES                = 50; // Maximum number of cycles to run through all episode types (only used if MAX_EPISODES is "auto" and EPISODES_TYPES contains "RESET_TO_INITIAL_GRID_SIZE_AT_END")
 const TRAIN_EVERY               = 50;
 const MAX_TICKS                 = 3000;
 const INITIAL_GRID_WIDTH        = 5;
