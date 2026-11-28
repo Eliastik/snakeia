@@ -545,6 +545,12 @@ export default class GridUI3D extends GridUI {
     if(mesh.material?.aoMap) mesh.material.aoMap.dispose();
   }
 
+  disposeTexture(texture) {
+    if(texture?.dispose) {
+      texture.dispose();
+    }
+  }
+
   /** Grid handling */
 
   hideGoldFruit() {
@@ -629,9 +635,11 @@ export default class GridUI3D extends GridUI {
           const matrix = new THREE.Matrix4().makeTranslation(xPosition, yPosition, 0.75);
           this.wallInstancedMesh.setMatrixAt(wallIndex++, matrix);
         } else {
+          const isLightGray = (x + y) % 2 === 0;
+          
           const matrix = new THREE.Matrix4().makeTranslation(xPosition, yPosition, 0.05);
-          const cellMesh = (x + y) % 2 === 0 ? this.lightGrayCellInstancedMesh : this.darkGrayCellInstancedMesh;
-          cellMesh.setMatrixAt((x + y) % 2 === 0 ? lightGrayCellIndex++ : darkGrayCellIndex++, matrix);
+          const cellMesh = isLightGray ? this.lightGrayCellInstancedMesh : this.darkGrayCellInstancedMesh;
+          cellMesh.setMatrixAt(isLightGray ? lightGrayCellIndex++ : darkGrayCellIndex++, matrix);
         }
       }
     }
@@ -956,7 +964,7 @@ export default class GridUI3D extends GridUI {
 
     const darkGrayCellInstancedMesh = new THREE.InstancedMesh(darkGrayCellGeometry, darkGrayCellMaterial, halfCells);
     darkGrayCellInstancedMesh.receiveShadow = true;
-    darkGrayCellInstancedMesh.castShadow = false;
+    darkGrayCellInstancedMesh.castShadow = true;
 
     return darkGrayCellInstancedMesh;
   }
@@ -1299,12 +1307,12 @@ export default class GridUI3D extends GridUI {
     const snakeMaterial = this.getSnakeMaterial(snake);
 
     const headMesh = this.graphicSkin === "pixel" ?
-      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.7), snakeMaterial) :
+      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.7), snakeMaterial?.material) :
       this.modelLoader.get("head");
 
     headMesh.traverse(child => {
       if(child.isMesh) {
-        child.material = snakeMaterial;
+        child.material = snakeMaterial?.material;
       }
 
       child.castShadow = true;
@@ -1312,12 +1320,12 @@ export default class GridUI3D extends GridUI {
     });
 
     const tailMesh = this.graphicSkin === "pixel" ?
-      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.7), snakeMaterial) :
+      new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.7), snakeMaterial?.material) :
       this.modelLoader.get("tail");
 
     tailMesh.traverse(child => {
       if(child.isMesh) {
-        child.material = snakeMaterial;
+        child.material = snakeMaterial?.material;
       }
 
       child.castShadow = true;
@@ -1332,7 +1340,7 @@ export default class GridUI3D extends GridUI {
       headMesh: headMesh,
       tailMesh: tailMesh,
       snakeMaterial,
-      snakeMaterialBody: this.getSnakeMaterial(snake, false),
+      snakeMaterialBody: this.getSnakeMaterial(snake, true),
       eyesGroup,
       snakeIndex,
       firstRender: true
@@ -1459,8 +1467,10 @@ export default class GridUI3D extends GridUI {
     this.clearSnakeTransition(snakeIndex, { type: "tail" });
     this.disposeMesh(meshes.headMesh);
     this.disposeMesh(meshes.tailMesh);
-    this.disposeMesh(meshes.snakeMaterial);
-    this.disposeMesh(meshes.snakeMaterialBody);
+    this.disposeMesh(meshes.snakeMaterial?.material);
+    this.disposeTexture(meshes.snakeMaterial?.texture);
+    this.disposeMesh(meshes.snakeMaterialBody?.material);
+    this.disposeTexture(meshes.snakeMaterialBody?.texture);
     this.disposeGroup(meshes.eyesGroup);
 
     this.snakesGroup.remove(meshes.headMesh, meshes.tailMesh, meshes.eyesGroup);
@@ -1867,7 +1877,7 @@ export default class GridUI3D extends GridUI {
 
     if(this.graphicSkin === "pixel" && geometry.isLShape) {
       if(!snakeMeshes[meshKey]) {
-        const meshH = new THREE.Mesh(geometry.geoH, snakeMeshes.snakeMaterial);
+        const meshH = new THREE.Mesh(geometry.geoH, snakeMeshes.snakeMaterial?.material);
         meshH.castShadow = true;
         meshH.receiveShadow = true;
         this.snakesGroup.add(meshH);
@@ -1878,7 +1888,7 @@ export default class GridUI3D extends GridUI {
       }
     } else {
       if(!snakeMeshes[meshKey]) {
-        const mesh = new THREE.Mesh(geometry, snakeMeshes.snakeMaterialBody);
+        const mesh = new THREE.Mesh(geometry, snakeMeshes.snakeMaterialBody?.material);
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         this.snakesGroup.add(mesh);
@@ -2111,7 +2121,7 @@ export default class GridUI3D extends GridUI {
 
   updateSnakeBodyGeometry(snakeIndex, snake) {
     const snakeMeshes = this.snakesMeshes[snakeIndex];
-    const snakeMaterial = snakeMeshes.snakeMaterialBody;
+    const snakeMaterial = snakeMeshes.snakeMaterialBody?.material;
     const segmentsPositions = this.calculateSnakeSegmentsPositions(snake);
 
     const snakeBodyMeshes = this.snakeBodyRenderingMethod === "TUBES" ? 
@@ -2571,13 +2581,65 @@ export default class GridUI3D extends GridUI {
     const snakeColor = new THREE.Color(r / 255, g / 255, b / 255);
     snakeColor.convertSRGBToLinear();
 
-    if(enableTexture && !this.snakeBodyTexture) {
-      const snakeBodyImage = this.imageLoader.get(`assets/images/skin/${this.graphicSkin}/snake_body_texture.png`);
-      this.snakeBodyTexture = new THREE.CanvasTexture(snakeBodyImage);
-      this.snakeBodyTexture.colorSpace = THREE.SRGBColorSpace;
+    let map = null;
+
+    if(enableTexture) {
+      map = this.generateSnakeTexture(snakeColor);
     }
 
-    return this.getMaterial({ color: snakeColor, roughness: 0.6, metalness: 0.25, map: enableTexture ? this.snakeBodyTexture : null });
+    return {
+      material: this.getMaterial({ color: enableTexture ? 0xffffff : snakeColor, roughness: 0.6, metalness: 0.25, map: map }),
+      texture: enableTexture ? map : null
+    };
+  }
+
+  generateSnakeTexture(baseColor) {
+    const size = 256;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+
+    const ctx = canvas.getContext("2d");
+
+    // Base color
+    const baseHex = `#${baseColor.getHexString(THREE.SRGBColorSpace)}`;
+
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, size, size);
+
+    // Stripe color (darker)
+    const stripeColor = baseColor.clone().multiplyScalar(0.78);
+    const stripeHex = `#${stripeColor.getHexString(THREE.SRGBColorSpace)}`;
+
+    ctx.fillStyle = stripeHex;
+
+    // Generate stripes
+    const stripeCount = 4;
+    const stripeWidth = 30;
+    const spacing = size / stripeCount;
+
+    for (let i = 0; i < stripeCount; i++) {
+      const x = i * spacing + spacing * 0.3;
+
+      ctx.globalAlpha = 0.7;
+
+      ctx.fillRect(x, 0, stripeWidth, size);
+    }
+
+    ctx.globalAlpha = 1;
+
+    const texture = new THREE.CanvasTexture(canvas);
+
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+
+    texture.needsUpdate = true;
+
+    canvas.remove();
+
+    return texture;
   }
 
   calculateSnakeGeometryQualityTubes(snake) {
@@ -2831,7 +2893,14 @@ export default class GridUI3D extends GridUI {
   disposeSnakes() {
     this.resetSnakeSegmentCache();
     this.resetSnakeTransitionCache();
-    this.snakesMeshes = [];
+
+    if(this.snakesMeshes) {
+      for(let i = 0; i < this.snakesMeshes.length; i++) {
+        this.cleanSnakesMeshes(i);
+      }
+
+      this.snakesMeshes = [];
+    }
   }
 
   set(snakes, grid, speed, offsetFrame, headerHeight, imageLoader, modelLoader, currentPlayer, gameFinished, countBeforePlay, spectatorMode, ticks, gameOver, onlineMode, paused) {

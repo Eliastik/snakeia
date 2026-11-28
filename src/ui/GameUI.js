@@ -675,7 +675,13 @@ export default class GameUI {
         `assets/images/skin/${this.graphicSkin}/grass_ao.png`,
         `assets/images/skin/${this.graphicSkin}/grass_height.png`,
         `assets/images/skin/${this.graphicSkin}/grass_normal.png`,
-        `assets/images/skin/${this.graphicSkin}/grass_roughness.png`
+        `assets/images/skin/${this.graphicSkin}/grass_roughness.png`,
+        `assets/images/skin/${this.graphicSkin}/snow.png`,
+        `assets/images/skin/${this.graphicSkin}/snow_ao.png`,
+        `assets/images/skin/${this.graphicSkin}/snow_height.png`,
+        `assets/images/skin/${this.graphicSkin}/snow_normal.png`,
+        `assets/images/skin/${this.graphicSkin}/snow_roughness.png`,
+        `assets/images/skin/${this.graphicSkin}/snake_body_texture.png`
       );
     } else {
       imageToLoad.push(
@@ -712,6 +718,7 @@ export default class GameUI {
             head: "assets/models/head.glb",
             tail: "assets/models/tail.glb",
             unknown: "assets/models/unknown.glb",
+            grass: "assets/models/grass.glb"
           })
           : Promise.resolve()
       ]);
