@@ -1710,7 +1710,9 @@ export default class GridUI3D extends GridUI {
 
     this.transitionSegmentGeometryCacheParams = { tubularSegments, radiusSegments };
 
-    return new THREE.TubeGeometry(curve, tubularSegments, 0.35, radiusSegments, false);
+    const geometry = new THREE.TubeGeometry(curve, tubularSegments, 0.35, radiusSegments, false);
+    
+    return geometry;
   }
 
   createPixelSnakeSegmentGeometry(length, type, isTurning) {

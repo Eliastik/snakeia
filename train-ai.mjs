@@ -352,7 +352,7 @@ function saveMetadata(fullPath) {
 }
 
 async function saveMemory(fullPath) {
-  const startTime = Date.now();
+  const startTime = performance.now();
 
   multiBar.log("Exporting memory...\n");
   const exportedMemory = theSnakeAI.exportMemory();
@@ -411,7 +411,7 @@ async function saveMemory(fullPath) {
   saveBar.stop();
   multiBar.remove(saveBar);
 
-  const duration = (Date.now() - startTime) / 1000;
+  const duration = (performance.now() - startTime) / 1000;
   const speed = totalMB / duration;
 
   multiBar.log(

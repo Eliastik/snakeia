@@ -59,6 +59,7 @@ export default class GameUI {
     this.currentFPS = 0;
     this.currentTPS = 0;
     this.currentFrameTime = 0;
+    this.averageFrameTime = 0;
     this.engineLoading = false;
     this.loadingResourcesErrorOccurred = false;
     // Swipe detection variables
@@ -498,7 +499,12 @@ export default class GameUI {
   }
 
   countFPS() {
-    if(this.lastFrame > 0) this.currentFPS = this.frame - this.lastFrame;
+    if(this.lastFrame > 0) {
+      const frames = this.frame - this.lastFrame;
+      this.currentFPS = frames;
+      this.averageFrameTime = 1000 / frames;
+    }
+
     this.lastFrame = this.frame;
   }
 
@@ -775,7 +781,7 @@ export default class GameUI {
         }
   
         this.draw();
-        this.lastTime = Date.now();
+        this.lastTime = performance.now();
 
         if(!this.launchedInitialAutoDPI) {
           this.autoDPI();
@@ -929,7 +935,7 @@ export default class GameUI {
       this.disableAllButtons();
 
       if(this.searchingPlayers && this.lastTime > 0) {
-        this.timeStart -= Math.max(0, Date.now() - this.lastTime);
+        this.timeStart -= Math.max(0, performance.now() - this.lastTime);
       } else {
         this.timeStart = 0;
       }
@@ -1345,7 +1351,7 @@ export default class GameUI {
   }
 
   getDebugText() {
-    return i18next.t("engine.debug.fps") + " " + this.currentFPS + " / " + i18next.t("engine.debug.frames") + " " + this.frame + " / " + i18next.t("engine.debug.ticks") + " " + this.ticks + " / " + i18next.t("engine.debug.tps") + " " + this.currentTPS + " / " + i18next.t("engine.debug.speed") + " " + this.speed + (this.pingLatency > -1 ? " / " + i18next.t("engine.ping") + " " + this.pingLatency + " ms" : "");
+    return i18next.t("engine.debug.fps") + " " + this.currentFPS + " / " + i18next.t("engine.debug.frames") + " " + this.frame + " / " + i18next.t("engine.debug.ticks") + " " + this.ticks + " / " + i18next.t("engine.debug.tps") + " " + this.currentTPS + " / " + i18next.t("engine.debug.speed") + " " + this.speed + (this.pingLatency > -1 ? " / " + i18next.t("engine.ping") + " " + this.pingLatency + " ms" : "") + "\n" + i18next.t("engine.debug.frameTime") + " " + this.averageFrameTime.toFixed(2) + " ms";
   }
 
   toString() {
